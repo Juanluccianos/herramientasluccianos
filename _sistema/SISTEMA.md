@@ -298,6 +298,13 @@ Shares habilitó sus APIs para otras sociedades (manual "sociedades-multi-pais.m
   - **A Shares:** `cuit_empresa` vacío, `metadata.pais` = sigla, `proveedor { id, cuit: identificador fiscal, razon_social, condicion_iva }`, tipo `F` / `R` (nota de crédito), serie/año como punto de venta y correlativo como número. IVA de la alícuota general (ITA 22, ESP 21, U 22) en `neto_21`/`iva_21`; no gravado, exento y otros impuestos (bollo) en `concepto_no_gravado`. **USA:** sin IVA, todo (incluido el sales tax) a `concepto_no_gravado`, como costo.
   - **Frenadas hasta que responda Shares** (avisan "pendiente de Shares"): otras alícuotas de IVA (duda 1) y facturas con retención o descuento (duda 2).
   - **Padrón:** se empieza a armar solo la primera vez que alguien entra a la sociedad; el cron lo sigue cada 5 min (pausa de 350 ms entre consultas, corta tras 30 números vacíos seguidos) y lo completa con las impagas. En Proveedores: "Buscar proveedores nuevos" (aprobador, desde el último número) y "Rehacer completo" (admin).
+- **Hecho (30/11) — Facturas: pagos y análisis para las sociedades de afuera** (facturas-api 2.12.0, app 2.13.0). Funcionan igual que en Argentina: **Agenda de pagos, Propuestas de pago, Análisis de pagos y Análisis de compras**, cada una con los datos y la **moneda de la sociedad elegida** (EUR, USD, UYU…; nunca se mezclan monedas).
+  - **Una propuesta por sociedad.** En `lotes_pago.cuit_empresa` y `shares_impagas.cuit_empresa` va la **sigla** para las de afuera (las de Argentina siguen con CUIT de 11 dígitos: así se separan). **Blas** arma las de Europa y Uruguay, **Belu** las de USA, **Daniel** (Director) las aprueba todas: en "Aprobar pagos" ve en una sola lista las de todas sus sociedades, cada una con su nombre y su moneda, y le llega el mismo mail.
+  - Impagas de afuera: `/supplier-invoices/pending` con `{ pais }` (sin `cuit_empresa`); el cron las renueva junto con las de Argentina (las sociedades que ya tienen padrón). Las facturas de la app se reconocen por el número de proveedor de Shares; cuando dejan de figurar impagas, quedan pagadas solas (afuera no se consulta el detalle de la orden de pago).
+  - **IBAN** en vez de CBU: lo lee la IA de la factura y se puede cargar a mano en Proveedores (`proveedores_ext.iban`); si no coinciden, la propuesta lo marca. Categorías de pago por cuenta también por sociedad (`cuentas_ext.categoria`, con palabras en italiano e inglés para sugerirlas).
+  - Las pantallas son las mismas de Argentina: la app le agrega `soc=` a las rutas de pagos, análisis y empresas, y el Worker filtra por esa sociedad y controla que la persona la tenga.
+  - **Siglas:** no se muestran en ningún lado (solo el nombre y el país); la sigla queda por dentro para Shares. Selector nuevo: botón verde con la lista agrupada por país (Argentina, Europa, Uruguay, Estados Unidos).
+  - Se sacó la prueba "Sociedades de otros países" de Salud (ya cumplió).
   - **Falta (parte B):** "Para hoy" y buscador del portal para las sociedades de afuera, mail propio de las facturas de afuera, Salud con el estado de los padrones y la guía de uso para Blas y Belu.
 - Shares preguntó desde dónde llegan las conexiones: los Workers no tienen IP fija (red de Cloudflare); proponer identificar por usuario de API o encabezado secreto.
 
@@ -305,6 +312,7 @@ Shares habilitó sus APIs para otras sociedades (manual "sociedades-multi-pais.m
 
 ## 12. Registro de cambios
 (Una línea por cambio que afecte a este documento, la más nueva arriba.)
+- 2026-11-30 · Facturas 2.12.0: agenda, propuestas, análisis de pagos y de compras para las sociedades de afuera (Daniel firma todas); selector nuevo sin siglas; se sacó la prueba de Salud.
 - 2026-11-30 · Facturas 2.11.1: las facturas de afuera se leen por el cron y no con el navegador esperando (un corte pausaba la IA de todas las apps).
 - 2026-11-30 · Facturas multi-país, parte A: selector de sociedad, subir PDF con lectura con IA, padrón de proveedores por sociedad y envío a Shares (punto 11). Duda 2 para Shares.
 - 2026-11-27 · Facturas: prueba por país en Salud y lo aprendido de Shares para otros países (punto 11).
