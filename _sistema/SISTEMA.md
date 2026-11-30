@@ -315,6 +315,7 @@ Shares habilitó sus APIs para otras sociedades (manual "sociedades-multi-pais.m
 
 ## 12. Registro de cambios
 (Una línea por cambio que afecte a este documento, la más nueva arriba.)
+- 2026-11-30 · Facturas 2.14.0: Configuración → Salud ordenada (Conexiones · Datos) y sin la consulta lenta a la IA; pestaña **IA** con el gasto por sociedad y por app mes a mes (se guarda desde ahora) y los modelos en uso; Configuración instantánea (pantallas rápidas, recuerda la pestaña); barra de arriba sin el indicador de ARCA; plan de cuentas de afuera acepta más formas de respuesta y muestra el error de Shares.
 - 2026-11-30 · Facturas 2.13.1: el padrón guarda su avance en cada paso y va al principio del cron (antes se trababa en "va por el N.º 1"); impagas de afuera antes que las de Argentina; la Salud de cada sociedad muestra los errores de Shares (plan de cuentas, impagas, padrón) y tiene botones para reintentar.
 - 2026-11-30 · Facturas 2.13.0: las sociedades de afuera con el mismo menú, Inicio y Configuración que Argentina; gasto en lectura con IA por sociedad.
 - 2026-11-30 · Facturas 2.12.0: agenda, propuestas, análisis de pagos y de compras para las sociedades de afuera (Daniel firma todas); selector nuevo sin siglas; se sacó la prueba de Salud.
