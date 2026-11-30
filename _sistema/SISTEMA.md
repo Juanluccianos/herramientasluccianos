@@ -287,14 +287,25 @@ Shares habilitó sus APIs para otras sociedades (manual "sociedades-multi-pais.m
   - Formato de una factura de Italia en Shares: tipo `F`, punto de venta y número como en Argentina, `cuit_empresa` vacío, `proveedor { id, cuit: partita IVA, razon_social }`, items `{ id_concepto_fc, codigo_concepto, importe, alicuota: 22, iva }`, y **el IVA del 22% va en `neto_21` / `iva_21`** (el casillero de la alícuota general). `ritenuta` y `sconto` existen en totales.
   - **Dudas para Shares (se juntan y se manda UN solo mail completo más adelante; no mandar sueltas):**
     1. En qué campos de `totales` van las otras alícuotas de IVA de afuera (Italia 10% / 5% / 4%, España 10% / 4%): ¿`neto_10_5`/`iva_10_5`, `neto_otros`/`iva_otros` u otro criterio?
+    2. Retenciones y descuentos de afuera (`ritenuta` d'acconto en Italia, retención IRPF en España, `sconto`): en qué campo va cada uno, con qué signo, y si `importe_total` es el total del documento o el neto a pagar (total − retención). ¿Llevan un ítem con su propio `id_concepto_fc`?
     (Sumar acá las que vayan apareciendo.)
   - Plan para Facturas de afuera: subir PDF eligiendo la sociedad → lectura con IA para facturas extranjeras → sin ARCA → proveedor reconocido solo por la partita IVA con el padrón de la sociedad → duplicados por `id_proveedor` → envío con `metadata.pais` y ritenuta/sconto en ITA/ESP → cada persona ve solo sus sociedades (listas, tablero, "Para hoy", buscador).
+- **Hecho (30/11) — Facturas, parte A** (facturas-api 2.11.0, app 2.12.0):
+  - Quien tiene más de una sociedad ve arriba **"Sociedad: … ▾"** (se recuerda la última). Con Argentina, la app es la de siempre. Con otra sociedad se usan pantallas propias (`#/x/inicio`, `#/x/facturas`, `#/x/factura/ID`, `#/x/proveedores`): Inicio, Facturas (con "Enviar todas a Shares") y Proveedores.
+  - **Quien no tiene Argentina (Blas, Belu)** solo puede usar `/api/yo` y `/api/ext/*`: todo lo de Argentina le da 403 (y el portal no le muestra nada de Facturas en "Para hoy"/buscador). Cada ruta `/api/ext` controla que la persona tenga esa sociedad.
+  - **Datos:** misma tabla `facturas` con columna nueva `pais` (lo existente = `ARGENTINA`) y **estados propios `ext_*`** (`ext_recibida`, `ext_leyendo`, `ext_revisar`, `ext_lista`, `ext_enviando`, `ext_cargada`, `ext_error`, `ext_rechazada`): ninguna consulta de Argentina (lector, cola, pagos, tablero, listas, Costos) las ve. Tablas nuevas: `proveedores_ext` (padrón por sociedad), `padron_ext` (avance del recorrido), `cuentas_ext` (plan de cuentas por sociedad, se renueva cada 24 h). Se crean solas (`migraciones_ext` en `kv`).
+  - **Circuito:** subir PDF (se guarda en Drive con el prefijo `[SIGLA]`, el ordenador de Drive no lo toca; el mismo PDF no se duplica) → **lectura con IA en el momento** por el binding `GEMINI` (`POST /leer`, mismo pedido que el lector, prompt para facturas extranjeras; si no hay IA, el cron la reintenta) → proveedor por identificador fiscal con el padrón (sin prefijo IT/ES; si no, por nombre exacto con aviso; o a mano por N.º de Shares) → cuenta: la que más usa el proveedor en Shares, si no la sugerida por la IA → controles sin ARCA (faltan datos, no cuadra, duplicada en la app y en Shares por `id_proveedor`) → un aprobador la envía (en el momento, con control en vivo de duplicado).
+  - **A Shares:** `cuit_empresa` vacío, `metadata.pais` = sigla, `proveedor { id, cuit: identificador fiscal, razon_social, condicion_iva }`, tipo `F` / `R` (nota de crédito), serie/año como punto de venta y correlativo como número. IVA de la alícuota general (ITA 22, ESP 21, U 22) en `neto_21`/`iva_21`; no gravado, exento y otros impuestos (bollo) en `concepto_no_gravado`. **USA:** sin IVA, todo (incluido el sales tax) a `concepto_no_gravado`, como costo.
+  - **Frenadas hasta que responda Shares** (avisan "pendiente de Shares"): otras alícuotas de IVA (duda 1) y facturas con retención o descuento (duda 2).
+  - **Padrón:** se empieza a armar solo la primera vez que alguien entra a la sociedad; el cron lo sigue cada 5 min (pausa de 350 ms entre consultas, corta tras 30 números vacíos seguidos) y lo completa con las impagas. En Proveedores: "Buscar proveedores nuevos" (aprobador, desde el último número) y "Rehacer completo" (admin).
+  - **Falta (parte B):** "Para hoy" y buscador del portal para las sociedades de afuera, mail propio de las facturas de afuera, Salud con el estado de los padrones y la guía de uso para Blas y Belu.
 - Shares preguntó desde dónde llegan las conexiones: los Workers no tienen IP fija (red de Cloudflare); proponer identificar por usuario de API o encabezado secreto.
 
 ---
 
 ## 12. Registro de cambios
 (Una línea por cambio que afecte a este documento, la más nueva arriba.)
+- 2026-11-30 · Facturas multi-país, parte A: selector de sociedad, subir PDF con lectura con IA, padrón de proveedores por sociedad y envío a Shares (punto 11). Duda 2 para Shares.
 - 2026-11-27 · Facturas: prueba por país en Salud y lo aprendido de Shares para otros países (punto 11).
 - 2026-11-27 · Asientos multi-país (paso 2).
 - 2026-11-27 · Sociedades por persona en el portal y en acceso-api (multi-país, paso 1).
