@@ -49,7 +49,7 @@ Repos en **https://github.com/Juanluccianos/** · Workers en `https://<worker>.l
 - **Lectura con IA: un solo servicio para todas.** El Worker `gemini-luccianos` lee comprobantes con este orden: **Claude → Gemini pago → Gemini gratis de respaldo**, y lleva el gasto del mes por app. Lo usan **Facturas** (facturas que llegan por mail), **Efectivo** (tickets), **Viáticos** (comprobantes de los supervisores) y **Costos** (renglones de cada factura: descripción, cantidad, unidad, precio).
 - Si la app nueva necesita **leer con IA**, usa `gemini-luccianos` igual que esas cuatro: **nunca** otra conexión ni otra clave propia de Gemini o Claude.
 - **Cómo se le pide una lectura a `gemini-luccianos`** (ejemplo real y público en `facturas-lector/lector.py`, función que llama a `/leer`): `POST <GEMINI_GATEWAY_URL>/leer` con encabezado `X-Gemini-Secret: <GEMINI_GATEWAY_SECRET>` y JSON `{ app: '<id de la app>', tarea: 'preciso', prompt, esquema (JSON schema de la respuesta), max_tokens, archivo: { mime, b64 }, presupuesto_ms, timeout_ms, ref }`. Responde `{ ok: true, datos, modelo, avisos }` o, si falla, `{ ok: false, categoria, definitivo, reintentar_en_s, mensaje }`. Desde un Worker se puede usar un service binding a `gemini-luccianos` en lugar de la URL. Los repos son todos **públicos**: leelos directo, no hace falta pedirlos.
-- Cada app que lee con IA muestra en **Configuración → Salud** el bloque común **"Lectura automática"** (función `htmlSaludGemini`, la misma en las cuatro): estado del servicio, gasto del mes en lectura paga, modelos y últimos errores. Copiarlo tal cual.
+- **Configuración → IA** (en las apps que leen con IA: Facturas, Gastos, Viáticos y Costos): bloque común `iaHtml(g)` con lo que gasta esa app y todas, mes a mes (historial que manda `gemini-luccianos` desde 1.4.0 en `pago.historial`), el tope y los modelos en uso. Facturas suma la tabla por sociedad. **Copiar el bloque común tal cual** (ver punto 6).
 - Cuando sumes una app, agregá su renglón a esta tabla y su párrafo en el punto 3 (ver punto 0).
 
 ---
@@ -123,7 +123,7 @@ Repos en **https://github.com/Juanluccianos/** · Workers en `https://<worker>.l
 - **Ventanas:** un clic afuera solo cierra si empezó afuera (no al soltar el mouse después de seleccionar texto); Escape en un buscador primero borra lo escrito.
 - **Tablas largas:** con alto máximo se desplazan adentro de su recuadro, encabezado fijo.
 - **Sin usuarios propios:** ninguna pestaña "Usuarios", "Cambiar clave" ni "Cerrar sesión".
-- **Configuración → Salud** (si la app usa servicios externos: Shares, Drive, IA): estado de cada conexión, igual que en las otras.
+- **Configuración → Salud** (si la app usa servicios externos: Shares, Drive, IA): bloque común `saludHtml(bloques)`, igual en todas: dos bloques cortos, **Conexiones** y **Datos**, una línea por cosa (OK / Falta, qué es en pocas palabras, botón Probar a la derecha, error en rojo debajo). Lo de IA va en su pestaña, no en Salud. El bloque común (`cfgEstilos`, `saludHtml`, `iaHtml`) está igual en todas las apps: si se cambia, se cambia en todas. **Quién ve Configuración:** solo admin en todas (Juan, Ximena, Fran); en Relevamientos los jefes ven Administración (locales y checklist) pero no Salud; Calidad no tiene. La pestaña recordada y las pantallas rápidas hacen que abra al instante.
 - **Instalable** (PWA) con la tarjeta "Instalar en el celular" en Mi cuenta.
 - Mensajes cortos y en criollo; confirmación antes de borrar; estados vacíos con texto claro ("Todavía no hay…").
 
@@ -315,6 +315,7 @@ Shares habilitó sus APIs para otras sociedades (manual "sociedades-multi-pais.m
 
 ## 12. Registro de cambios
 (Una línea por cambio que afecte a este documento, la más nueva arriba.)
+- 2026-11-30 · Salud e IA iguales en todas las apps (bloque común `saludHtml` / `iaHtml`): Facturas 2.15.0, Gastos, Viáticos, Costos, Asientos, Payway (Salud nueva) y Relevamientos 2.10 (Salud nueva, solo admin). `gemini-luccianos` 1.4.0 manda el historial de gasto por app de los últimos 6 meses.
 - 2026-11-30 · Facturas 2.14.1: el plan de cuentas de afuera se guarda bien aunque tenga más de 100 cuentas (D1 acepta hasta 100 valores por consulta: nunca armar `IN (...)` con listas largas, siempre en tandas).
 - 2026-11-30 · Facturas 2.14.0: Configuración → Salud ordenada (Conexiones · Datos) y sin la consulta lenta a la IA; pestaña **IA** con el gasto por sociedad y por app mes a mes (se guarda desde ahora) y los modelos en uso; Configuración instantánea (pantallas rápidas, recuerda la pestaña); barra de arriba sin el indicador de ARCA; plan de cuentas de afuera acepta más formas de respuesta y muestra el error de Shares.
 - 2026-11-30 · Facturas 2.13.1: el padrón guarda su avance en cada paso y va al principio del cron (antes se trababa en "va por el N.º 1"); impagas de afuera antes que las de Argentina; la Salud de cada sociedad muestra los errores de Shares (plan de cuentas, impagas, padrón) y tiene botones para reintentar.
