@@ -305,6 +305,9 @@ Shares habilitó sus APIs para otras sociedades (manual "sociedades-multi-pais.m
   - Las pantallas son las mismas de Argentina: la app le agrega `soc=` a las rutas de pagos, análisis y empresas, y el Worker filtra por esa sociedad y controla que la persona la tenga.
   - **Siglas:** no se muestran en ningún lado (solo el nombre y el país); la sigla queda por dentro para Shares. Selector nuevo: botón verde con la lista agrupada por país (Argentina, Europa, Uruguay, Estados Unidos).
   - Se sacó la prueba "Sociedades de otros países" de Salud (ya cumplió).
+- **Hecho (30/11) — Facturas 2.13.0 / app 2.14.0: las sociedades de afuera se ven y se usan igual que Argentina.** Mismo menú y mismo orden (Inicio · Para revisar · Enviar a Shares · Todas las facturas · Agenda de pagos · Propuestas de pago · Análisis de pagos · Proveedores · Análisis de compras · Configuración · Guía), mismo Inicio (Recibidas hoy, Leyendo, Para revisar, Listas, Cargadas, "Qué está trabando", últimas), buscador arriba y Anterior/Siguiente en cada factura.
+  - **Configuración de cada sociedad** (admin): Salud (Shares, lectura con IA, padrón, plan de cuentas, impagas, datos de la sociedad), Cuentas (plan de cuentas de Shares con su categoría de pago, botón para actualizarlo), Gasto en IA y Auditoría.
+  - **Gasto en IA por sociedad** (Configuración → "Gasto en IA", también en Argentina): tabla de los últimos 6 meses en dólares. Cada lectura de afuera anota su costo (`costo_usd` que devuelve `gemini-luccianos`) en la tabla `gasto_ia (mes, soc)`; el cron guarda cada 30 min el total del mes de la app (`soc = '_TOTAL'`); **Argentina = total − lo de afuera**, porque el lector de Python no informa el costo factura por factura. Ruta `/api/admin/gasto-ia` (solo admin).
   - **Falta (parte B):** "Para hoy" y buscador del portal para las sociedades de afuera, mail propio de las facturas de afuera, Salud con el estado de los padrones y la guía de uso para Blas y Belu.
 - Shares preguntó desde dónde llegan las conexiones: los Workers no tienen IP fija (red de Cloudflare); proponer identificar por usuario de API o encabezado secreto.
 
@@ -312,6 +315,7 @@ Shares habilitó sus APIs para otras sociedades (manual "sociedades-multi-pais.m
 
 ## 12. Registro de cambios
 (Una línea por cambio que afecte a este documento, la más nueva arriba.)
+- 2026-11-30 · Facturas 2.13.0: las sociedades de afuera con el mismo menú, Inicio y Configuración que Argentina; gasto en lectura con IA por sociedad.
 - 2026-11-30 · Facturas 2.12.0: agenda, propuestas, análisis de pagos y de compras para las sociedades de afuera (Daniel firma todas); selector nuevo sin siglas; se sacó la prueba de Salud.
 - 2026-11-30 · Facturas 2.11.1: las facturas de afuera se leen por el cron y no con el navegador esperando (un corte pausaba la IA de todas las apps).
 - 2026-11-30 · Facturas multi-país, parte A: selector de sociedad, subir PDF con lectura con IA, padrón de proveedores por sociedad y envío a Shares (punto 11). Duda 2 para Shares.
