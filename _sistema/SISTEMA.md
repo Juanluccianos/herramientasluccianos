@@ -275,6 +275,14 @@ Shares habilitó sus APIs para otras sociedades (manual "sociedades-multi-pais.m
   - **Juan, Ximena, Fran y los socios:** todas.
 - Quien tiene más de una sociedad ve en cada app **"Sociedad: … ▾"**; todo lo que ve y carga es de esa sociedad (listas, tableros, "Para hoy", buscador). Cada dato queda marcado con su sociedad; lo existente queda como Argentina.
 - **Apps multi-país:** Facturas, Asientos y (quizás) Costos. Gastos con tarjeta, Payway, Viáticos, Relevamientos y Calidad: solo Argentina por ahora.
+- **Plan Costos multi-país (definido 30/11, para hacer en una conversación nueva; pedir `costos-api` y `facturas-api` actuales como .txt):**
+  - **Etapa 1 — precios de insumos por sociedad** (no depende de nada):
+    - **Facturas** (`/api/integracion/costos/nuevas` y `/estado`): hoy filtran `substr(estado,1,4) <> 'ext_'`. Sumar las de afuera con `pais`, estado traducido (`ext_cargada`→`cargada`, `ext_rechazada`→`rechazada`, el resto→`lista`/`excepcion`), tipo 3 si es nota de crédito, `cuit` = identificador fiscal del proveedor, neto de `importes` (gravado + no gravado + otros), `es_mp` según `cuentas_ext.categoria` (o `categoriaSugerida`) y `cuenta_den` de `cuentas_ext`.
+    - **Costos**: columna `pais` en `facturas` e `insumos` (lo existente = `ARGENTINA`); `_sociedades` desde `/verificar`; `RE_CUENTA_COSTOS` con palabras en italiano/inglés (MATERIE PRIME, IMBALLAGGI, RAW MATERIAL, PACKAGING); prompt de renglones genérico para facturas de afuera (idioma, separador decimal y alícuotas del país); insumos, vincular, sugerencias, unir, alertas, tablero y facturas filtrados por la sociedad elegida (`?soc=`) y un insumo solo se vincula con renglones de su misma sociedad; precios en la moneda de la sociedad.
+    - **App de Costos**: selector de sociedad (el mismo bloque que Facturas), `api()` agrega `soc=`, montos con el símbolo de la moneda; las secciones de recetas se ocultan con una sociedad de afuera hasta la etapa 2.
+  - **Etapa 2 — recetas por país**: solo si en Shares están cargadas las recetas de afuera (preguntar a Juan). `/recipes?pais=…`; las tablas `recetas`, `mp_shares`, `hist_recetas` y `hist_mp_shares` tienen clave sin país: hay que pasarlas a tablas nuevas con `pais` en la clave.
+  - Blas y Belu hoy no tienen acceso a Costos: con la etapa 1 lo usan Juan y los superadmins; después se decide si se les da.
+- **Pendiente chico (portal):** sacar las siglas (USA, USA2…) que se muestran debajo de cada sociedad en Administrar usuarios.
 - **Facturas de otros países llegan a otro mail** (configurar más adelante); mientras tanto se cargan subiendo el PDF.
 - Orden: 1) portal (sociedades por persona + selector común) → 2) Asientos → 3) Facturas → 4) Costos.
 - **Hecho (27/11):** portal → Administrar usuarios → **Sociedades** (tabla `usuario_sociedades` en la base `acceso`; sin filas = solo Argentina; superadmins = todas). `acceso-api` devuelve `sociedades` (lista de siglas) en `/verificar`, `/canjear` y `/yo`, y el catálogo en `/yo` (`sociedades_catalogo`) y `/admin/usuarios`. Las apps lo usan para mostrar solo lo de cada persona.
@@ -316,6 +324,7 @@ Shares habilitó sus APIs para otras sociedades (manual "sociedades-multi-pais.m
 
 ## 12. Registro de cambios
 (Una línea por cambio que afecte a este documento, la más nueva arriba.)
+- 2026-11-30 · Plan de Costos multi-país (etapas 1 y 2) en el punto 11.
 - 2026-11-30 · Facturas 2.16.0 / portal: "Para hoy" y buscador con todas las sociedades (links `#/soc/<SIGLA>/...`), guía para las sociedades de afuera. `gemini-luccianos` 1.4.1: un pedido cancelado o un modelo al que le tocó menos de 45 s ya no pausa la IA de todas las apps.
 - 2026-11-30 · Salud e IA iguales en todas las apps (bloque común `saludHtml` / `iaHtml`): Facturas 2.15.0, Gastos, Viáticos, Costos, Asientos, Payway (Salud nueva) y Relevamientos 2.10 (Salud nueva, solo admin). `gemini-luccianos` 1.4.0 manda el historial de gasto por app de los últimos 6 meses.
 - 2026-11-30 · Facturas 2.14.1: el plan de cuentas de afuera se guarda bien aunque tenga más de 100 cuentas (D1 acepta hasta 100 valores por consulta: nunca armar `IN (...)` con listas largas, siempre en tandas).
