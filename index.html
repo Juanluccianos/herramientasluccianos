@@ -1401,6 +1401,8 @@ const rolEn = id => (yo.apps.find(a => a.id === id) || {}).rol;
 
 const PENDIENTES = {
   facturas: async () => {
+    // Todas las sociedades de la persona (Argentina y las de afuera), y al Director sus propuestas para aprobar
+    try { return (await deApp('facturas', '/api/portal/pendientes')).items || []; } catch (e) { /* Facturas sin actualizar: como antes */ }
     const t = await deApp('facturas', '/api/tablero'), pe = t.por_estado || {};
     return [
       pe.excepcion?.n && { n: pe.excepcion.n, txt: 'facturas para revisar', ruta: '#/bandeja' },
@@ -1505,8 +1507,12 @@ function pintarPendientes(items) {
 // Buscador: además de filtrar herramientas, busca adentro de cada app (facturas, gastos, liquidaciones, insumos, asientos, locales)
 let cacheInsumos = null, cacheLocales = null, buscarT = null, buscarN = 0;
 const BUSCADORES = {
-  facturas: async q => ((await deApp('facturas', '/api/facturas?limite=4&q=' + encodeURIComponent(q))).facturas || []).map(f => ({
-    t: f.razon_social_emisor || 'Factura', d: `Factura ${f.pto_vta ?? ''}-${f.numero ?? ''} · ${plata(f.total)}`, ruta: '#/factura/' + f.id })),
+  facturas: async q => {
+    // Busca en todas las sociedades de la persona; el link abre la factura ya en su sociedad
+    try { return (await deApp('facturas', '/api/portal/buscar?q=' + encodeURIComponent(q))).items || []; } catch (e) { /* Facturas sin actualizar: como antes */ }
+    return ((await deApp('facturas', '/api/facturas?limite=4&q=' + encodeURIComponent(q))).facturas || []).map(f => ({
+      t: f.razon_social_emisor || 'Factura', d: `Factura ${f.pto_vta ?? ''}-${f.numero ?? ''} · ${plata(f.total)}`, ruta: '#/factura/' + f.id }));
+  },
   efectivo: async q => ((await deApp('efectivo', '/api/comprobantes?limite=4&q=' + encodeURIComponent(q))).comprobantes || []).map(c => ({
     t: c.razon_social_emisor || 'Comprobante #' + c.id, d: `${c.medio_pago === 'tc' ? 'Tarjeta' : 'Efectivo'} · ${plata(c.total)}`, ruta: '#/comprobante/' + c.id })),
   payway: async q => ((await deApp('payway', '/api/liquidaciones?q=' + encodeURIComponent(q))).liquidaciones || []).slice(0, 4).map(l => ({
