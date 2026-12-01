@@ -1357,7 +1357,7 @@ async function volverAApp() {
 
 function cerrarLocal() {
   token = ''; yo = null;
-  try { localStorage.removeItem('herr.token'); localStorage.removeItem('herr.yo.cache'); } catch {}
+  try { localStorage.removeItem('herr.token'); localStorage.removeItem('herr.yo.cache'); localStorage.removeItem('herr.adm.cache'); } catch {}
   document.querySelectorAll('dialog[open]').forEach(d => d.close());
   mostrarAcceso('login');
 }
@@ -1671,11 +1671,17 @@ $('#ir-admin').addEventListener('click', async () => {
 });
 
 async function cargarUsuarios() {
+  // Al instante: la última lista guardada; después se actualiza con la del servidor
+  let previo = null;
+  try { previo = JSON.parse(localStorage.getItem('herr.adm.cache') || 'null'); } catch {}
+  if (previo && previo.usuarios) { adm.usuarios = previo.usuarios; adm.apps = previo.apps || []; adm.sociedades = previo.sociedades || []; listaUsuarios(); }
   try {
     const r = await api('/admin/usuarios');
     adm.usuarios = r.usuarios; adm.apps = r.apps; adm.sociedades = r.sociedades || [];
-    listaUsuarios();
-  } catch (e) { $('#adm').innerHTML = `<div class="adm-head"><h2>Usuarios</h2><p class="msg">${esc(e.message)}</p></div>`; }
+    try { localStorage.setItem('herr.adm.cache', JSON.stringify({ usuarios: r.usuarios, apps: r.apps, sociedades: r.sociedades || [] })); } catch {}
+    // Si la persona ya está editando a alguien, no se le cambia la pantalla de golpe
+    if (!previo || !$('#f-usuario')) listaUsuarios();
+  } catch (e) { if (!previo) $('#adm').innerHTML = `<div class="adm-head"><h2>Usuarios</h2><p class="msg">${esc(e.message)}</p></div>`; else aviso(e.message); }
 }
 
 const appDe = id => adm.apps.find(a => a.id === id);
@@ -1873,6 +1879,7 @@ $('#adm').addEventListener('submit', e => {
 async function refrescar(id) {
   const r = await api('/admin/usuarios');
   adm.usuarios = r.usuarios; adm.apps = r.apps; adm.sociedades = r.sociedades || [];
+  try { localStorage.setItem('herr.adm.cache', JSON.stringify({ usuarios: r.usuarios, apps: r.apps, sociedades: r.sociedades || [] })); } catch {}
   const u = adm.usuarios.find(x => x.id === id);
   if (u) editorUsuario(u);
 }
