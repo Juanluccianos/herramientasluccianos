@@ -1701,11 +1701,13 @@ function etiquetaSociedades(u) {
   const reg = [...new Set(adm.sociedades.filter(x => u.sociedades.includes(x.sigla)).map(x => x.region))];
   return `<small class="soc-tag">🌎 ${esc(reg.join(' · '))}</small>`;
 }
+// País de cada sociedad de afuera (las siglas son de Shares: no se muestran)
+const PAIS_SOC = { ITA: 'Italia', ESP: 'España', U: 'Uruguay', USA: 'Estados Unidos', CL: 'Chile', PY: 'Paraguay', MAR: 'Marruecos' };
 function bloqueSociedades(u) {
   const mias = u.sociedades && u.sociedades.length ? u.sociedades : ['ARGENTINA'];
   const regiones = [...new Set(adm.sociedades.map(x => x.region))];
   return regiones.map(r => `<div class="soc-grupo"><span class="soc-reg">${esc(r)}</span>
-    ${adm.sociedades.filter(x => x.region === r).map(x => `<label class="soc-op"><input type="checkbox" name="soc" value="${x.sigla}" ${mias.includes(x.sigla) ? 'checked' : ''}><span><b>${esc(x.nombre)}</b><small>${x.sigla === 'ARGENTINA' ? 'Todas las empresas de Argentina' : x.sigla}</small></span></label>`).join('')}
+    ${adm.sociedades.filter(x => x.region === r).map(x => `<label class="soc-op"><input type="checkbox" name="soc" value="${x.sigla}" ${mias.includes(x.sigla) ? 'checked' : ''}><span><b>${esc(x.nombre)}</b>${x.sigla === 'ARGENTINA' ? '' : `<small>${esc(PAIS_SOC[String(x.sigla).replace(/\d+$/, '')] || x.region || '')}</small>`}</span></label>`).join('')}
   </div>`).join('');
 }
 
