@@ -323,6 +323,7 @@ Shares habilitó sus APIs para otras sociedades (manual "sociedades-multi-pais.m
 
 ## 12. Registro de cambios
 (Una línea por cambio que afecte a este documento, la más nueva arriba.)
+- 2026-11-30 · Pestaña IA igual en todas las apps: la tabla "Esta app, por sociedad" está siempre (si la app es solo de Argentina, una fila con su gasto). Costos 1.9.1 anota el costo de cada lectura por sociedad (tabla `gasto_ia`) y lo manda en `/api/salud/lectura` (`por_sociedad`).
 - 2026-11-30 · Costos multi-país (costos-api 1.9.0, app 1.10.0) y Facturas 2.17.0 le pasa las facturas de afuera: precios por sociedad en su moneda y recetas por país (tablas propias por sociedad).
 - 2026-11-30 · Plan de Costos multi-país (etapas 1 y 2) en el punto 11.
 - 2026-11-30 · Facturas 2.16.0 / portal: "Para hoy" y buscador con todas las sociedades (links `#/soc/<SIGLA>/...`), guía para las sociedades de afuera. `gemini-luccianos` 1.4.1: un pedido cancelado o un modelo al que le tocó menos de 45 s ya no pausa la IA de todas las apps.
