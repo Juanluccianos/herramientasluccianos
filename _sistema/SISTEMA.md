@@ -324,6 +324,7 @@ Shares habilitó sus APIs para otras sociedades (manual "sociedades-multi-pais.m
 
 ## 12. Registro de cambios
 (Una línea por cambio que afecte a este documento, la más nueva arriba.)
+- 2026-12-01 · **Sociedades por app** (acceso-api + portal): además de las sociedades generales de cada persona, Facturas, Asientos y Costos pueden tener las suyas (`usuario_sociedades_app`). `/verificar` y el canje del pase devuelven las de **esa app** si las tiene; si no, las generales. En Administrar usuarios, dentro de cada una de esas apps: "Usar las sociedades generales" (tildado por defecto) o elegir solo para esa app. Caso Clari: generales = Argentina; Facturas = Europa, Uruguay y USA (Tesorería).
 - 2026-12-01 · Portal: la ventana de usuarios tiene una sola barra de desplazamiento (la del contenido); la página de atrás queda quieta mientras hay una ventana abierta.
 - 2026-12-01 · Portal: "Usuarios" se abre al instante con la última lista (`herr.adm.cache`) y se actualiza por detrás. acceso-api: índice `idx_sesiones_usuario` (la lista calcula el último acceso de cada persona recorriendo `sesiones`, que nunca se borran).
 - 2026-12-01 · Portal: **arranca al instante** con lo último guardado (`herr.yo.cache`: apps, nombre, sociedades) y consulta `/yo` por detrás; si cambió algo, se redibuja; si la sesión venció (401), recién ahí pide entrar. "Para hoy": si una app no contesta, se mantiene lo último que se sabía de ella (antes quedaba vacío y decía "Todo al día") y se vuelve a preguntar en la próxima visita.

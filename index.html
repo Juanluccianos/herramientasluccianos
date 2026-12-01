@@ -437,6 +437,10 @@ button.fila:hover .chev { transform: translateX(2px); }
 .dlg-admin { margin: 0 0 0 auto; max-width: 100%; width: min(760px, 100%); height: 100dvh; max-height: 100dvh; border-radius: 22px 0 0 22px; display: none; }
 .dlg-admin[open] { display: flex; flex-direction: column; animation: panelEntra .38s cubic-bezier(.32,.72,0,1); }
 @keyframes panelEntra { from { transform: translateX(100%); } }
+.soc-app { flex-direction: column; align-items: flex-start; gap: 6px; }
+.soc-app-lista { display: flex; flex-wrap: wrap; gap: 6px 16px; padding-left: 22px; }
+.soc-app-lista[hidden] { display: none; }
+.soc-app-lista .sub { width: 100%; }
 /* Una sola barra de desplazamiento: la del contenido. La ventana no se desplaza entera y la página de atrás queda quieta */
 .dlg-admin { overflow: hidden; }
 html:has(dialog[open]), html:has(dialog[open]) body { overflow: hidden; }
@@ -1680,7 +1684,7 @@ async function cargarUsuarios() {
   if (previo && previo.usuarios) { adm.usuarios = previo.usuarios; adm.apps = previo.apps || []; adm.sociedades = previo.sociedades || []; listaUsuarios(); }
   try {
     const r = await api('/admin/usuarios');
-    adm.usuarios = r.usuarios; adm.apps = r.apps; adm.sociedades = r.sociedades || [];
+    adm.usuarios = r.usuarios; adm.apps = r.apps; adm.sociedades = r.sociedades || []; adm.appsConSoc = r.apps_con_sociedades || adm.appsConSoc;
     try { localStorage.setItem('herr.adm.cache', JSON.stringify({ usuarios: r.usuarios, apps: r.apps, sociedades: r.sociedades || [] })); } catch {}
     // Si la persona ya está editando a alguien, no se le cambia la pantalla de golpe
     if (!previo || !$('#f-usuario')) listaUsuarios();
@@ -1768,10 +1772,19 @@ function editorUsuario(u) {
     const opc = [['', 'Sin acceso'], ...a.roles.map(r => [r, ROL_NOMBRE[r] || r])];
     const seg = opc.map(([v, t]) => `<label><input type="radio" name="rol-${a.id}" value="${v}" ${(p ? p.rol : '') === v ? 'checked' : ''}><span>${esc(t)}</span></label>`).join('');
     const ext = a.extras.map(x => `<label><input type="checkbox" data-extra="${x}" ${p && p.extras.includes(x) ? 'checked' : ''}> ${esc(EXTRA_NOMBRE[x] || x)}</label>`).join('');
+    // Sociedades propias de esta app (solo las apps que trabajan con sociedades): si no se eligen, usa las generales
+    const conSoc = (adm.appsConSoc || ['facturas', 'asientos', 'costos']).includes(a.id) && adm.sociedades.length > 1;
+    const propias = (u.sociedades_app || {})[a.id] || [];
+    const socApp = conSoc ? `<div class="ext soc-app">
+        <label><input type="checkbox" data-soc-gen ${propias.length ? '' : 'checked'}> Usar las sociedades generales (las de abajo)</label>
+        <div class="soc-app-lista" ${propias.length ? '' : 'hidden'}>
+          <small class="sub">Solo para ${esc(a.nombre)}:</small>
+          ${adm.sociedades.map(x => `<label><input type="checkbox" data-soc-app="${esc(x.sigla)}" ${propias.includes(x.sigla) ? 'checked' : ''}> ${esc(x.nombre)}${x.sigla === 'ARGENTINA' ? '' : ` <span class="sub">· ${esc(x.region || '')}</span>`}</label>`).join('')}
+        </div></div>` : '';
     return `<div class="perm ${p ? 'con' : ''}" data-app="${a.id}" style="--app:${a.color}">
       <div class="perm-top"><span class="ap">${svg(iconoApp(a.id))}</span><span class="nm">${esc(a.nombre)}</span>
       <span class="seg-r" role="radiogroup" aria-label="Rol en ${esc(a.nombre)}">${seg}</span></div>
-      ${ext ? `<div class="ext">${ext}</div>` : ''}
+      ${ext ? `<div class="ext">${ext}</div>` : ''}${socApp}
     </div>`;
   }).join('');
 
@@ -1847,6 +1860,17 @@ function mostrarLink(r) {
   $('#link-res').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 
+// Sociedades propias de cada app (solo si se destildó "Usar las sociedades generales")
+function leerSociedadesApp() {
+  const out = {};
+  document.querySelectorAll('#ed-apps .perm').forEach(el => {
+    const gen = el.querySelector('[data-soc-gen]');
+    if (!gen) return;
+    const rol = (el.querySelector('input[type=radio]:checked') || {}).value || '';
+    out[el.dataset.app] = !rol || gen.checked ? [] : [...el.querySelectorAll('[data-soc-app]:checked')].map(x => x.dataset.socApp);
+  });
+  return out;
+}
 function leerPermisos() {
   return [...document.querySelectorAll('#ed-apps .perm')].map(el => ({
     app: el.dataset.app,
@@ -1863,8 +1887,11 @@ $('#adm').addEventListener('submit', e => {
       nombre: f.nombre.value, email: f.email.value,
       superadmin: f.superadmin.checked,
       permisos: f.superadmin.checked ? [] : leerPermisos(),
-      sociedades: f.superadmin.checked ? undefined : [...f.querySelectorAll('input[name=soc]:checked')].map(x => x.value)
+      sociedades: f.superadmin.checked ? undefined : [...f.querySelectorAll('input[name=soc]:checked')].map(x => x.value),
+      sociedades_app: f.superadmin.checked ? undefined : leerSociedadesApp()
     };
+    const sinElegir = [...document.querySelectorAll('#ed-apps .perm')].find(el => { const g = el.querySelector('[data-soc-gen]'), r = el.querySelector('input[type=radio]:checked'); return g && !g.checked && r && r.value && !el.querySelector('[data-soc-app]:checked'); });
+    if (sinElegir) throw new Error('Elegí al menos una sociedad para ' + (sinElegir.querySelector('.nm') || {}).textContent + ' (o tildá “Usar las sociedades generales”).');
     if (datos.sociedades && !datos.sociedades.length) throw new Error('Elegí al menos una sociedad (lo normal es Argentina).');
     if (id) {
       datos.activo = f.activo.checked;
@@ -1887,6 +1914,10 @@ async function refrescar(id) {
   if (u) editorUsuario(u);
 }
 
+$('#adm').addEventListener('change', e => {
+  const g = e.target.closest('[data-soc-gen]');
+  if (g) { const l = g.closest('.soc-app').querySelector('.soc-app-lista'); if (l) l.hidden = g.checked; }
+});
 $('#adm').addEventListener('click', async e => {
   const cp = e.target.closest('[data-copiar]');
   if (cp) { try { await navigator.clipboard.writeText(cp.dataset.copiar); aviso('Link copiado'); } catch { aviso('No se pudo copiar: seleccionalo a mano'); } return; }
