@@ -323,6 +323,7 @@ Shares habilitó sus APIs para otras sociedades (manual "sociedades-multi-pais.m
 
 ## 12. Registro de cambios
 (Una línea por cambio que afecte a este documento, la más nueva arriba.)
+- 2026-12-01 · Revisión general de las apps: buscador igual en todas ("Buscar…", Ctrl K en la ayuda del campo); en Facturas, textos de pagos y análisis con "identificador fiscal"/"IBAN" para las sociedades de afuera y rol Consulta con nombre; Asientos 1.7.2 toma los nombres de las sociedades del portal (como Facturas y Costos).
 - 2026-12-01 · **Argentina es una sola sociedad** (no "todas las empresas de Argentina"): en el selector de Facturas, Costos y Asientos y en Administrar usuarios del portal va sin aclaración; las de afuera muestran su país, nunca la sigla.
 - 2026-12-01 · Asientos 1.7.0 (Worker) / app 1.3.0: el mismo selector de sociedad que Facturas y Costos (`?soc=`); inicio, asientos (con sus contadores), archivos, cola, empresas y Salud de la sociedad elegida; en una sociedad de afuera la "empresa" es la sociedad misma, sin CUIT ni sigla a la vista. Pestaña IA: meses desde noviembre 2026 (cuando arrancó el gasto) en todas las apps.
 - 2026-11-30 · Pestaña IA igual en todas las apps: la tabla "Esta app, por sociedad" está siempre (si la app es solo de Argentina, una fila con su gasto). Costos 1.9.1 anota el costo de cada lectura por sociedad (tabla `gasto_ia`) y lo manda en `/api/salud/lectura` (`por_sociedad`).
