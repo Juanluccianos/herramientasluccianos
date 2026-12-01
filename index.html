@@ -1080,7 +1080,7 @@ const ID_ACCESO = {
 // Se suman de a una a medida que se migran (ej: ['asientos']). Las demás se abren como siempre.
 const CON_LOGIN_UNICO = ['asientos', 'costos', 'payway', 'facturas', 'efectivo', 'relevamientos', 'viaticos', 'calidad'];
 const ROL_NOMBRE = { carga: 'Carga', aprobador: 'Aprobador', admin: 'Admin', solo_escaneo: 'Solo escaneo', supervisor: 'Supervisor', jefe: 'Jefe', consulta: 'Consulta', editor: 'Editor', equipo: 'Equipo' };
-const EXTRA_NOMBRE = { director: 'Director (aprueba lotes de pago)' };
+const EXTRA_NOMBRE = { director: 'Director (aprueba lotes de pago)', tesoreria: 'Tesorería (realiza los pagos aprobados)' };
 APPS_TODAS.forEach(a => { a.acceso = ID_ACCESO[a.repo] || null; });
 
 let token = leer('herr.token', '');
