@@ -896,8 +896,8 @@ const APPS_TODAS = [
     resumen: 'Tablero de tareas del equipo de Calidad: BPM, POES, laboratorio y asuntos regulatorios.',
     puntos: ['Pendientes por puesto ordenados por riesgo y vencimiento', 'Checklist diario y rutina del turno', 'Tiempo real de resolución y carga de cada puesto'],
     usuarios: 'Equipo de Calidad', dispositivos: ['celular', 'escritorio'] },
-  { nombre: 'Monitoreo BPM', repo: 'bpmluccianos', url: 'https://bpm.luccianos.com.ar/', area: 'gestion', icono: 'bpm', color: '#A86A33', nueva: true,
-    resumen: 'Registro digital de BPM y POES de la planta de helados (CAL-MN-05-REG-01.01).',
+  { nombre: 'Monitoreo BPM / POES', repo: 'bpmluccianos', url: 'https://bpm.luccianos.com.ar/', area: 'gestion', icono: 'bpm', color: '#A86A33', nueva: true,
+    resumen: 'Registro digital de BPM y POES por sector (hoy, la planta de helados).',
     puntos: ['Checklist de 42 ítems con √ o X, desde el celular', 'Defecto, acción correctiva y fotos de cada no conformidad', 'Ranking de lo que más se repite y evolución semanal'],
     usuarios: 'Equipo de Calidad', dispositivos: ['celular', 'escritorio'] },
   { nombre: 'Ruleta de sorteos', repo: 'sorteoluccianos', url: 'https://ruletadesorteos.luccianos.com.ar/', area: 'gestion', icono: 'ruleta', color: '#C9603E',
@@ -1493,7 +1493,7 @@ const PENDIENTES = {
   },
   bpm: async () => {
     const r = await deApp('bpm', '/api/resumen');
-    return [r.rol === 'admin' && r.sin_verificar && { n: r.sin_verificar, txt: 'inspecciones BPM sin verificar', ruta: '#/historial' }];
+    return [r.rol === 'admin' && r.sin_verificar && { n: r.sin_verificar, txt: 'inspecciones BPM / POES sin verificar', ruta: '#/historial' }];
   },
   calidad: async () => {
     const r = await deApp('calidad', '/api/resumen');
@@ -1586,7 +1586,7 @@ const BUSCADORES = {
       t: l.name, d: l.score != null ? `Último relevamiento: ${Number(l.score).toLocaleString('es-AR', { maximumFractionDigits: 1 })} puntos` : 'Sin relevar este mes', ruta: '#/local/' + l.id }));
   },
   bpm: async q => ((await deApp('bpm', '/api/inspecciones?limite=4&q=' + encodeURIComponent(q))).inspecciones || []).map(x => ({
-    t: `Inspección BPM del ${x.fecha.split('-').reverse().join('/')}`, d: `${x.monitoreo} · ${x.n_nc ? x.n_nc + ' X: ' + x.codes.slice(0, 4).join(', ') : 'Todo OK'}`, ruta: '#/inspeccion/' + x.id })),
+    t: `Inspección BPM / POES del ${x.fecha.split('-').reverse().join('/')}`, d: `${x.monitoreo} · ${x.n_nc ? x.n_nc + ' X: ' + x.codes.slice(0, 4).join(', ') : 'Todo OK'}`, ruta: '#/inspeccion/' + x.id })),
   calidad: async q => ((await deApp('calidad', '/api/tareas?limite=4&q=' + encodeURIComponent(q))).tareas || []).map(t => ({
     t: t.titulo, d: `${t.puesto || ''} · ${({ pendiente: 'Pendiente', ejecucion: 'En ejecución', revision: 'En revisión', resuelto: 'Resuelta' })[t.estado] || ''}${t.vence ? ' · vence ' + t.vence.split('-').reverse().slice(0, 2).join('/') : ''}`, ruta: '#/tarea/' + t.id })),
   viaticos: async q => {
