@@ -1,0 +1,76 @@
+/* =============================================================================
+ *  Fotos de Monitoreo BPM — Apps Script (Google Drive)
+ *  Guarda las fotos de las no conformidades en una carpeta de Drive y se las devuelve
+ *  al Worker bpm-api cuando alguien las mira en la app.
+ *
+ *  CÓMO SE INSTALA (una sola vez, desde la cuenta de Google donde querés que queden las fotos):
+ *   1. Entrá a https://script.google.com → "Nuevo proyecto". Ponele de nombre "Fotos Monitoreo BPM".
+ *   2. Borrá lo que aparece y pegá TODO este archivo.
+ *   3. Abajo, en CLAVE, poné una clave larga inventada (ej. 30 letras y números al azar). La misma va
+ *      después en Cloudflare como secreto DRIVE_CLAVE del Worker bpm-api.
+ *   4. Guardá (ícono del disquete).
+ *   5. Arriba a la derecha: "Implementar" → "Nueva implementación" → engranaje → "Aplicación web".
+ *        - Ejecutar como: Yo
+ *        - Quién tiene acceso: Cualquier persona
+ *      → "Implementar" → autorizá con tu cuenta (si aparece "Google no verificó esta app":
+ *        "Configuración avanzada" → "Ir a Fotos Monitoreo BPM").
+ *   6. Copiá la "URL de la aplicación web" (termina en /exec): va en Cloudflare como secreto DRIVE_URL.
+ *
+ *  Las fotos quedan en la carpeta "Monitoreo BPM - Fotos" de esa cuenta, en una subcarpeta por mes.
+ *  Esa carpeta se puede compartir con el equipo de Calidad desde Drive, como cualquier otra.
+ *  Si algún día cambiás el código, hay que hacer "Implementar" → "Administrar implementaciones" →
+ *  lápiz → Versión: "Nueva versión" → Implementar (así la URL no cambia).
+ * ============================================================================= */
+
+const CLAVE = 'PEGAR_ACA_UNA_CLAVE_LARGA';
+const CARPETA = 'Monitoreo BPM - Fotos';
+
+function doPost(e) {
+  try {
+    const p = JSON.parse(e.postData.contents || '{}');
+    if (!CLAVE || CLAVE.indexOf('PEGAR_ACA') === 0) return salida({ ok: false, error: 'Falta poner la clave en el Apps Script.' });
+    if (p.clave !== CLAVE) return salida({ ok: false, error: 'Clave incorrecta (revisá DRIVE_CLAVE en Cloudflare).' });
+
+    if (p.accion === 'probar') {
+      return salida({ ok: true, carpeta: carpetaPrincipal().getUrl() });
+    }
+    if (p.accion === 'guardar') {
+      const bytes = Utilities.base64Decode(p.b64);
+      const blob = Utilities.newBlob(bytes, p.mime || 'image/jpeg', p.nombre || 'foto.jpg');
+      const archivo = subcarpeta(p.subcarpeta).createFile(blob);
+      return salida({ ok: true, id: archivo.getId() });
+    }
+    if (p.accion === 'leer') {
+      const archivo = DriveApp.getFileById(p.id);
+      const blob = archivo.getBlob();
+      return salida({ ok: true, mime: blob.getContentType(), b64: Utilities.base64Encode(blob.getBytes()) });
+    }
+    if (p.accion === 'borrar') {
+      DriveApp.getFileById(p.id).setTrashed(true);   // va a la papelera: se recupera 30 días
+      return salida({ ok: true });
+    }
+    return salida({ ok: false, error: 'Acción desconocida.' });
+  } catch (err) {
+    return salida({ ok: false, error: String(err && err.message || err) });
+  }
+}
+
+function doGet() {
+  return salida({ ok: true, app: 'Fotos Monitoreo BPM' });
+}
+
+function carpetaPrincipal() {
+  const it = DriveApp.getFoldersByName(CARPETA);
+  return it.hasNext() ? it.next() : DriveApp.createFolder(CARPETA);
+}
+
+function subcarpeta(nombre) {
+  const madre = carpetaPrincipal();
+  const n = String(nombre || 'otras').replace(/[^0-9A-Za-z_-]/g, '') || 'otras';
+  const it = madre.getFoldersByName(n);
+  return it.hasNext() ? it.next() : madre.createFolder(n);
+}
+
+function salida(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
