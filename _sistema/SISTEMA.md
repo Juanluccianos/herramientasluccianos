@@ -332,6 +332,7 @@ Shares habilitó sus APIs para otras sociedades (manual "sociedades-multi-pais.m
 
 ## 12. Registro de cambios
 (Una línea por cambio que afecte a este documento, la más nueva arriba.)
+- 2026-12-15 · Gastos app 1.11.6 / fe-api 1.10.3 / Asientos app 1.5.4 / asientos-api 1.11.2: textos de tarjeta y asientos más formales: sin nombres de personas ("contabilidad" en lugar de Cata, "Gastos" en lugar de Dani), plurales correctos en lugar de "(s)", "Enviar a Shares" en lugar de "Mandar". El estado del asiento en Gastos dice "Asiento enviado a contabilidad".
 - 2026-12-15 · Gastos app 1.11.5: en el resumen de tarjeta el estado del asiento dice "Asiento enviado a contabilidad" (antes "lo tiene Cata"). Robot: reintenta hasta 3 veces si Cloudflare devuelve error 10013.
 - 2026-12-15 · Asientos 1.11.1 / Gastos app 1.11.4: diferencias de tickets de tarjeta: "Fletes" pasa a llamarse "Pagado de más". Asientos → Tarjetas recuerda la cuenta que elige Cata por comercio (kv tarjeta_consumo) y la sugiere en los meses siguientes. El aviso de tarjetas pendientes sale con cualquier sociedad elegida.
 - 2026-12-15 · Asientos 1.11.1 / Gastos app 1.11.4: en las diferencias de tickets de tarjeta, el casillero "Fletes" pasa a llamarse "Pagado de más" (solo el nombre; la cuenta la elige Cata).
