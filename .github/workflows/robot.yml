@@ -65,12 +65,20 @@ jobs:
             const fd = new FormData();
             fd.append('metadata', new Blob([JSON.stringify({ main_module: 'worker.js' })], { type: 'application/json' }));
             fd.append('worker.js', new Blob([codigo], { type: 'application/javascript+module' }), 'worker.js');
-            const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${CUENTA}/workers/scripts/${nombre}/content`, {
-              method: 'PUT', headers: { Authorization: `Bearer ${process.env.CLOUDFLARE_API_TOKEN}` }, body: fd
-            });
-            const j = await r.json().catch(() => ({}));
-            if (!r.ok || !j.success) throw new Error((j.errors || []).map(e => e.message).join('; ') || `HTTP ${r.status}`);
-            return 'publicado';
+            // Si Cloudflare falla, reintenta hasta 3 veces y deja el error completo (código + mensaje) en el resumen
+            let ultimo = '';
+            for (let intento = 1; intento <= 3; intento++) {
+              const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${CUENTA}/workers/scripts/${nombre}/content`, {
+                method: 'PUT', headers: { Authorization: `Bearer ${process.env.CLOUDFLARE_API_TOKEN}` }, body: fd
+              });
+              const txt = await r.text();
+              let j = {}; try { j = JSON.parse(txt); } catch (e) { j = {}; }
+              if (r.ok && j.success) return intento > 1 ? `publicado (intento ${intento})` : 'publicado';
+              ultimo = `HTTP ${r.status} · ` + ([...(j.errors || []), ...(j.messages || [])].map(e => `[${e.code}] ${e.message}`).join('; ') || txt.slice(0, 400));
+              console.log(`Worker ${nombre} intento ${intento}: ${ultimo}`);
+              if (intento < 3) await new Promise(res => setTimeout(res, 5000 * intento));
+            }
+            throw new Error(ultimo);
           }
 
           const t0 = Date.now();
@@ -89,7 +97,7 @@ jobs:
                   const cerrado = fs.readFileSync(path.join(carpeta, f), 'utf8');
                   fs.copyFileSync(path.join(carpeta, f), path.join(RAIZ, '_sistema/workers', f));
                   tareas.push((async () => {
-                    try { const codigo = abrir(cerrado); await publicarWorker(nombre, codigo); anotar(`Worker ${nombre}`, true); }
+                    try { const codigo = abrir(cerrado); const res = await publicarWorker(nombre, codigo); anotar(`Worker ${nombre}`, true, res === 'publicado' ? '' : res); }
                     catch (err) { anotar(`Worker ${nombre}`, false, err.message); }
                   })());
                 }
