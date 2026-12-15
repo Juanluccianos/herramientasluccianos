@@ -1433,7 +1433,7 @@ $('#acceso').addEventListener('submit', e => {
       msg.classList.add('ok');
     } else if (modo === 'olvide') {
       const r = await api('/olvide', { metodo: 'POST', datos: { email: f.email.value } });
-      msg.textContent = r.mensaje + ' Si no te llega, pedile un link nuevo a Administración.';
+      msg.textContent = r.mensaje + ' Si no llega, solicitá un enlace nuevo a Administración.';
       msg.classList.add('ok');
     } else if (modo === 'clave') {
       const r = await api('/definir-clave', { metodo: 'POST', datos: { codigo: $('#acceso-caja').dataset.codigo, nueva: claveRepetida(f) } });
@@ -1527,7 +1527,7 @@ const PENDIENTES = {
     const t = await deApp('facturas', '/api/tablero'), pe = t.por_estado || {};
     return [
       pe.excepcion?.n && { n: pe.excepcion.n, txt: 'facturas para revisar', ruta: '#/bandeja' },
-      pe.lista?.n && { n: pe.lista.n, txt: 'facturas listas para mandar a Shares', ruta: '#/shares' },
+      pe.lista?.n && { n: pe.lista.n, txt: 'facturas listas para enviar a Shares', ruta: '#/shares' },
       pe.error_shares?.n && { n: pe.error_shares.n, txt: 'facturas con error de Shares', ruta: '#/facturas', alerta: 1 }
     ];
   },
@@ -1555,7 +1555,7 @@ const PENDIENTES = {
     const pe = (await deApp('asientos', '/api/tablero')).por_estado || {};
     const obs = (pe.observado?.n || 0) + (pe.error?.n || 0);
     return [
-      pe.pendiente?.n && { n: pe.pendiente.n, txt: 'asientos para mandar a Shares', ruta: '#/asientos' },
+      pe.pendiente?.n && { n: pe.pendiente.n, txt: 'asientos para enviar a Shares', ruta: '#/asientos' },
       obs && { n: obs, txt: 'asientos observados o con error', ruta: '#/asientos', alerta: 1 }
     ];
   },
@@ -2063,7 +2063,7 @@ $('#adm').addEventListener('click', async e => {
   if (acc === 'bienvenida') {
     // Directivos (superadmins y socios con Consulta) quedan afuera: a ellos se les escribe a mano
     const sin = adm.usuarios.filter(u => estadoU(u) === 'sin' && !u.superadmin && !u.permisos.some(p => p.rol === 'consulta'));
-    if (!sin.length) return aviso('No queda nadie para mandar (los directivos se mandan a mano).');
+    if (!sin.length) return aviso('No quedan usuarios pendientes de envío (a los directivos se les envía manualmente).');
     if (!confirm(`Se le manda el mail de bienvenida a ${sin.length} persona${sin.length === 1 ? '' : 's'} que todavía no eligieron su contraseña:\n\n${sin.map(u => '• ' + u.nombre).join('\n')}\n\n¿Mandamos?`)) return;
     b.disabled = true;
     let ok = 0, mal = [];
@@ -2074,7 +2074,7 @@ $('#adm').addEventListener('click', async e => {
         const r = await api('/admin/bienvenida', { metodo: 'POST', datos: { ids: sin.slice(i, i + 8).map(u => u.id) } });
         r.resultado.forEach(x => x.enviado ? ok++ : mal.push(x.email));
       }
-      aviso(mal.length ? `Se mandaron ${ok}. No salieron: ${mal.join(', ')}` : `Listo: se mandaron ${ok} mails de bienvenida.`);
+      aviso(mal.length ? `Se enviaron ${ok}. No se enviaron: ${mal.join(', ')}` : `Se enviaron ${ok} correos de bienvenida.`);
     } catch (err) { aviso(err.message); }
     return cargarUsuarios();
   }
