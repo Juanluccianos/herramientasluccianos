@@ -332,6 +332,7 @@ Shares habilitó sus APIs para otras sociedades (manual "sociedades-multi-pais.m
 
 ## 12. Registro de cambios
 (Una línea por cambio que afecte a este documento, la más nueva arriba.)
+- 2026-12-17 · **Calidad 1.5.0**: un hallazgo puede quedar a cargo de **varias áreas** (p. ej. las inspectoras de TM y TT y Mantenimiento). Columna nueva `hallazgos.areas_json` (lista); `area` queda como texto para mostrar, unido con " · ". En pantalla, las áreas se eligen con casillas agrupadas (Calidad / Otras áreas) y la tarjeta muestra una etiqueta por área.
 - 2026-12-17 · **facturas-lector 1.5.3**: la corrección del QR mal armado (receptor y CAE desde el PDF) se aplica también después de que la IA o las reglas rearman los datos; en 1.5.2 se perdía en ese camino.
 - 2026-12-17 · **facturas-lector 1.5.2**: QR mal armado por el proveedor (Suárez: CUIT del receptor cortado "30711625" y CAE vacío, por eso ARCA las rechazaba): si el receptor del QR no es un CUIT válido se toma la sociedad del grupo impresa en el PDF, y si el QR no trae CAE, el CAE impreso.
 - 2026-12-17 · **facturas-lector 1.5.1**: (1) si la IA lee los importes pero no cierran con el total, se dejan cargados (antes quedaban en $0) y la factura va a revisión con la diferencia. (2) **Redondeo del QR** (decisión de Juan, opción B): si el total del QR no tiene centavos, cada IVA corresponde exacto a su neto y la diferencia es menor a $1, se carga como **no gravado** (`ajuste_redondeo` en los datos) para que cierre con ARCA y la factura siga sola.
