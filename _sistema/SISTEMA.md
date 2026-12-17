@@ -332,6 +332,7 @@ Shares habilitó sus APIs para otras sociedades (manual "sociedades-multi-pais.m
 
 ## 12. Registro de cambios
 (Una línea por cambio que afecte a este documento, la más nueva arriba.)
+- 2026-12-17 · **Calidad 1.6.1**: la fecha objetivo de un hallazgo nuevo acepta fechas pasadas (el informe de la auditoría llega días después y la acción correctiva ya se hizo en el momento).
 - 2026-12-17 · **Calidad 1.6.0**: NC con varias áreas: **avance por área**. Cada avance dice qué área informa (`hallazgo_avances.area`) y si esa área terminó su parte (`area_lista` 1) o vuelve a pendiente (0); las áreas terminadas quedan en `hallazgos.areas_listas_json`. La NC pasa sola a "Lista para verificar" cuando terminaron todas; antes no se puede pasar a mano (error con las que faltan). Con una sola área, todo igual que antes. Pedido de Calidad (Mai).
 - 2026-12-17 · **Calidad 1.5.0**: un hallazgo puede quedar a cargo de **varias áreas** (p. ej. las inspectoras de TM y TT y Mantenimiento). Columna nueva `hallazgos.areas_json` (lista); `area` queda como texto para mostrar, unido con " · ". En pantalla, las áreas se eligen con casillas agrupadas (Calidad / Otras áreas) y la tarjeta muestra una etiqueta por área.
 - 2026-12-17 · **facturas-lector 1.5.3**: la corrección del QR mal armado (receptor y CAE desde el PDF) se aplica también después de que la IA o las reglas rearman los datos; en 1.5.2 se perdía en ese camino.
