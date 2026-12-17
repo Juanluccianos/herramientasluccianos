@@ -208,6 +208,11 @@ for (const f of process.argv.slice(2)) {
 - **Base de datos:** índices en lo que se filtra seguido; nada que recorra tablas enteras en cada pantalla; nada que consulte cada pocos segundos (mínimo 15 s, y solo con la pantalla abierta). Aunque el plan es pago, leer de más hace todo más lento y se cobra.
 - Secretos (claves de APIs) **solo** como Secrets del Worker, nunca en el repo.
 - Probar antes de entregar: sintaxis, una prueba simulada del Worker (acceso, rol consulta, CORS del portal) y capturas de las pantallas.
+- **Cambios de base de datos (regla de Juan, 17/12/2026: no puede volver a pasar en ninguna app).** Una entrega nunca puede dejar a la app sin poder guardar.
+  - Toda tabla o columna nueva se crea sola al publicar (`CREATE TABLE IF NOT EXISTS` / `ALTER TABLE … ADD COLUMN` en try/catch).
+  - Las apps que guardan una versión de esquema (`ESQUEMA_VER` en calidad-api y asientos-api) solo corren esas sentencias cuando la versión cambia: **toda columna nueva va con `ESQUEMA_VER` nuevo** en la misma entrega.
+  - **La prueba se hace contra una base con el esquema que hay hoy en producción** (tablas viejas, sin las columnas nuevas, y el `ESQUEMA_VER` anterior guardado), llamando a la función de esquema real del Worker y después guardando un registro con los datos nuevos. Probar con una base armada de cero no sirve: ahí las columnas ya existen y el error no aparece.
+  - Si el Worker no corre el esquema en cada arranque, revisarlo antes de entregar.
 
 ---
 
@@ -266,6 +271,7 @@ for (const f of process.argv.slice(2)) {
 - [ ] Alta en base `acceso`, portal (APPS_TODAS, ICONOS, PREVIAS, ID_ACCESO, CON_LOGIN_UNICO, API_APP, pendientes/buscador) y mails (QUE_HACE)
 - [ ] DNS y GitHub Pages explicados paso a paso
 - [ ] Guía PDF actualizada (si cambió algo visible) y **este documento actualizado en el zip** si cambió algo de lo que describe
+- [ ] Si cambió la base: `ESQUEMA_VER` subido (si la app lo usa) y probado contra una copia del esquema actual de producción, guardando un registro real
 - [ ] Un solo zip con el formato del robot (repos con su nombre exacto, Workers `.js.cerrado`), versiones subidas, e instrucciones de qué hacer antes, qué subir y qué probar
 
 ---
@@ -332,6 +338,7 @@ Shares habilitó sus APIs para otras sociedades (manual "sociedades-multi-pais.m
 
 ## 12. Registro de cambios
 (Una línea por cambio que afecte a este documento, la más nueva arriba.)
+- 2026-12-17 · **Regla nueva en §8 y §10 (todas las apps):** cambios de base siempre con `ESQUEMA_VER` nuevo cuando la app lo usa, y probados contra el esquema actual de producción (por el error de Calidad 1.6.0, "no column named areas_json").
 - 2026-12-17 · **Calidad 1.6.2** (calidad-api): error "table hallazgos has no column named areas_json" al guardar un hallazgo. Las columnas nuevas de 1.4.0–1.6.0 no se habían creado porque `ESQUEMA_VER` seguía en '2026-12-09b' y la creación de tablas/columnas solo corre cuando cambia esa versión. Se subió a '2026-12-17a'. **Criterio: en calidad-api, toda columna nueva va con un cambio de `ESQUEMA_VER`**, y la prueba se hace sobre una base con el esquema anterior.
 - 2026-12-17 · **Calidad 1.6.1**: la fecha objetivo de un hallazgo nuevo acepta fechas pasadas (el informe de la auditoría llega días después y la acción correctiva ya se hizo en el momento).
 - 2026-12-17 · **Calidad 1.6.0**: NC con varias áreas: **avance por área**. Cada avance dice qué área informa (`hallazgo_avances.area`) y si esa área terminó su parte (`area_lista` 1) o vuelve a pendiente (0); las áreas terminadas quedan en `hallazgos.areas_listas_json`. La NC pasa sola a "Lista para verificar" cuando terminaron todas; antes no se puede pasar a mano (error con las que faltan). Con una sola área, todo igual que antes. Pedido de Calidad (Mai).
