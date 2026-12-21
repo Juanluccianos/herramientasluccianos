@@ -196,6 +196,11 @@ main { flex: 1; padding-bottom: 80px; }
 .pv-banco .pdf { width: 24px; height: 28px; border-radius: 4px; background: #fbe4e1; color: #c0392b; font: 800 7.5px/28px var(--sans); text-align: center; flex: none; }
 .pv-banco .it b { font: 700 11px/1 var(--sans); font-variant-numeric: tabular-nums; }
 .pv-banco .it:nth-child(2) { background: color-mix(in oklab, var(--c) 7%, #fff); }
+.pv-conciliacion .win { left: 22px; right: -24px; top: 22px; height: 180px; padding: 6px 30px 6px 0; }
+.pv-conciliacion .it { display: flex; align-items: center; gap: 9px; height: 38px; padding: 0 13px; border-bottom: 1px solid var(--surface-2); }
+.pv-conciliacion .bco { min-width: 54px; height: 24px; border-radius: 4px; background: color-mix(in oklab, var(--c) 14%, #fff); color: var(--c); font: 800 9px/24px var(--sans); text-align: center; flex: none; }
+.pv-conciliacion .it b { font: 700 11px/1 var(--sans); font-variant-numeric: tabular-nums; }
+.pv-conciliacion .it:nth-child(3) { background: color-mix(in oklab, var(--c) 7%, #fff); }
 
 /* Costos */
 .pv-grafico .win { left: 18px; right: 18px; top: 20px; height: 170px; }
@@ -918,7 +923,8 @@ const ICONOS = {
   ruleta:   '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M12 3v7M12 14v7M3 12h7M14 12h7"/>',
   calidad:  '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
   bpm:      '<path d="M9 3h6v3H9z"/><path d="M15 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m8.5 12 1.5 1.5 3-3M8.5 17.5h7"/>',
-  ventas:   '<path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="5" rx=".5"/><rect x="12" y="8" width="3" height="9" rx=".5"/><rect x="17" y="5" width="3" height="12" rx=".5"/>'
+  ventas:   '<path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="5" rx=".5"/><rect x="12" y="8" width="3" height="9" rx=".5"/><rect x="17" y="5" width="3" height="12" rx=".5"/>',
+  conciliacion: '<path d="M3 10h18M5 10v7M9.5 10v7M14.5 10v7M19 10v7M12 3l9 5H3z"/><path d="m8 20.5 2.5 2 5-5"/>'
 };
 const DISP = {
   escritorio: '<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',
@@ -947,6 +953,10 @@ const APPS_TODAS = [
     resumen: 'Procesamiento de las liquidaciones mensuales de Payway y su carga en Shares por local.',
     puntos: ['Lectura local de los archivos PDF', 'Asignación de cada liquidación a su local', 'Control mensual de observaciones pendientes'],
     usuarios: 'Contabilidad y Tesorería', dispositivos: ['escritorio'] },
+  { nombre: 'Conciliaciones bancarias', repo: 'conciliacionesluccianos', url: 'https://conciliaciones.luccianos.com.ar/', area: 'contable', icono: 'conciliacion', color: '#9E4A78', nueva: true,
+    resumen: 'Conciliación semanal de las cuentas bancarias de Argentina contra el archivo de tesorería.',
+    puntos: ['Lectura de los extractos tal como se descargan', 'Cruce automático con el archivo de tesorería y los cheques', 'Cashflow de los compromisos y recibos pendientes'],
+    usuarios: 'Tesorería', dispositivos: ['escritorio'] },
   { nombre: 'Costos de insumos', repo: 'costosluccianos', url: 'https://costos.luccianos.com.ar/', area: 'costos', icono: 'grafico', color: '#A8384A', nueva: true,
     resumen: 'Evolución del precio de las materias primas a partir de las facturas, con alertas.',
     puntos: ['Precio por kilogramo, litro o unidad', 'Recetas de Shares y costo por producto', 'Simulador de costos y alertas de variación'],
@@ -1017,6 +1027,11 @@ const PREVIAS = {
     <div class="win">
       ${[['842.310,55', 'ok', 'OK'], ['1.105.020,10', 'ok', 'OK'], ['613.400,00', 'warn', 'Revisar']].map(([m, t, l]) =>
         `<div class="it"><span class="pdf">PDF</span><span class="ln" style="flex:1;max-width:70px"></span><span class="sp" style="flex:1"></span><b>$ ${m}</b><span class="pill ${t}">${l}</span></div>`).join('')}
+    </div>`,
+  conciliacion: () => `
+    <div class="win">
+      ${[['GALICIA', '2.948', 'ok', 'OK'], ['BBVA', '109', 'ok', 'OK'], ['MACRO', '2.898', 'warn', 'Revisar']].map(([b, n, t, l]) =>
+        `<div class="it"><span class="bco">${b}</span><span class="ln" style="flex:1;max-width:60px"></span><span class="sp" style="flex:1"></span><b>${n} mov.</b><span class="pill ${t}">${l}</span></div>`).join('')}
     </div>`,
   grafico: () => `
     <div class="win">
@@ -1192,12 +1207,12 @@ const API = 'https://acceso-api.lucciano-viaticos.workers.dev';
 const ID_ACCESO = {
   facturasluccianos: 'facturas', facturasefectivoluccianos: 'efectivo', viaticosluccianos: 'viaticos',
   asientosluccianos: 'asientos', payway: 'payway', costosluccianos: 'costos', relevamientosluccianos: 'relevamientos',
-  calidadluccianos: 'calidad', bpmluccianos: 'bpm', ventasluccianos: 'ventas'
+  calidadluccianos: 'calidad', bpmluccianos: 'bpm', ventasluccianos: 'ventas', conciliacionesluccianos: 'conciliaciones'
 };
 // Apps que ya usan el login único: al abrirlas, el portal les pasa el acceso.
 // Se suman de a una a medida que se migran (ej: ['asientos']). Las demás se abren como siempre.
-const CON_LOGIN_UNICO = ['asientos', 'costos', 'payway', 'facturas', 'efectivo', 'relevamientos', 'viaticos', 'calidad', 'bpm', 'ventas'];
-const ROL_NOMBRE = { carga: 'Carga', aprobador: 'Aprobador', admin: 'Admin', solo_escaneo: 'Solo escaneo', supervisor: 'Supervisor', jefe: 'Jefe', consulta: 'Consulta', editor: 'Editor', equipo: 'Equipo' };
+const CON_LOGIN_UNICO = ['asientos', 'costos', 'payway', 'facturas', 'efectivo', 'relevamientos', 'viaticos', 'calidad', 'bpm', 'ventas', 'conciliaciones'];
+const ROL_NOMBRE = { carga: 'Carga', aprobador: 'Aprobador', admin: 'Admin', solo_escaneo: 'Solo escaneo', supervisor: 'Supervisor', jefe: 'Jefe', consulta: 'Consulta', editor: 'Editor', equipo: 'Equipo', recibos: 'Recibos' };
 const EXTRA_NOMBRE = { director: 'Director (aprueba lotes de pago)', tesoreria: 'Tesorería (realiza los pagos aprobados)' };
 APPS_TODAS.forEach(a => { a.acceso = ID_ACCESO[a.repo] || null; });
 
@@ -1505,7 +1520,8 @@ const API_APP = {
   relevamientos: 'https://relevamientos-api.lucciano-viaticos.workers.dev',
   calidad: 'https://calidad-api.lucciano-viaticos.workers.dev',
   bpm: 'https://bpm-api.lucciano-viaticos.workers.dev',
-  ventas: 'https://ventas-api.lucciano-viaticos.workers.dev'
+  ventas: 'https://ventas-api.lucciano-viaticos.workers.dev',
+  conciliaciones: 'https://conciliaciones-api.lucciano-viaticos.workers.dev'
 };
 const mesActual = () => new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 7);
 const plata = n => '$ ' + Number(n || 0).toLocaleString('es-AR', { maximumFractionDigits: 0 });
@@ -1569,6 +1585,7 @@ const PENDIENTES = {
     return [r.rol === 'admin' && r.sin_verificar && { n: r.sin_verificar, txt: 'inspecciones BPM / POES sin verificar', ruta: '#/historial' }];
   },
   ventas: async () => ((await deApp('ventas', '/api/portal/pendientes')).items || []),
+  conciliaciones: async () => ((await deApp('conciliaciones', '/api/portal/pendientes')).items || []),
   calidad: async () => {
     const r = await deApp('calidad', '/api/resumen');
     const lider = r.rol === 'admin';
@@ -1659,6 +1676,7 @@ const BUSCADORES = {
     return (await cacheLocales).filter(l => normal(l.name + ' ' + (l.code || '')).includes(q)).slice(0, 4).map(l => ({
       t: l.name, d: l.score != null ? `Último relevamiento: ${Number(l.score).toLocaleString('es-AR', { maximumFractionDigits: 1 })} puntos` : 'Sin relevar este mes', ruta: '#/local/' + l.id }));
   },
+  conciliaciones: async q => ((await deApp('conciliaciones', '/api/portal/buscar?q=' + encodeURIComponent(q))).items || []),
   bpm: async q => ((await deApp('bpm', '/api/inspecciones?limite=4&q=' + encodeURIComponent(q))).inspecciones || []).map(x => ({
     t: `Inspección BPM / POES del ${x.fecha.split('-').reverse().join('/')}`, d: `${x.monitoreo} · ${x.n_nc ? x.n_nc + ' X: ' + x.codes.slice(0, 4).join(', ') : 'Todo OK'}`, ruta: '#/inspeccion/' + x.id })),
   calidad: async q => ((await deApp('calidad', '/api/tareas?limite=4&q=' + encodeURIComponent(q))).tareas || []).map(t => ({
