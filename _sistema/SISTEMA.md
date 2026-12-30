@@ -354,6 +354,8 @@ Shares habilitó sus APIs para otras sociedades (manual "sociedades-multi-pais.m
 
 ## 12. Registro de cambios
 (Una línea por cambio que afecte a este documento, la más nueva arriba.)
+- 2026-12-30 · **Ventas 2.10.0 / ventas-api 1.19.0.** Mastercard: panel **Evolución del acuerdo** (`evol` en `/api/mastercard`: todos los meses y locales, contra los topes `tope` de `MC.prods`: 34.200 cuartos y 24.000 kilos; fecha estimada con el ritmo de los últimos 7 días); en Día por día, la cantidad de canjes arriba de cada barra, el porcentaje sobre la venta debajo del día y el detalle al pasar el mouse. Comparables: “neta de inflación” en lugar de “sin inflación”. Sin cambios de base.
+- 2026-12-30 · **ventas-api 1.18.1 — Mastercard:** el panel web de Shares solo informa las sucursales que ve el usuario de `SHARES_WEB_EMAIL` (faltaban Remeros Tigre, Terrazas de Mayo y Rosario 3). Cuando aparece una sucursal nueva (kv `mc_sucursales`), se releen solos los días anteriores desde el 01/12/2026 (marca `R` en `mc_leidos`).
 - 2026-12-30 · **Ruleta (sw v14):** la configuración reservada ya no está en la página: la entrega `ruleta-ocr` en `POST /pin` (constante `CONFIG`) solo con el PIN correcto. Para cambiarla se edita el Worker, que se pega a mano.
 - 2026-12-30 · **Ruleta (sw v12):** el PIN de la configuración es uno solo para todos los dispositivos y lo comprueba el Worker `ruleta-ocr` (`POST /pin`, secreto `RULETA_PIN`, 4 números). No está en la página. Cinco intentos fallidos bloquean 30 minutos. El Worker se pega a mano (otra cuenta de Cloudflare).
 - 2026-12-30 · **Facturas 2.37.1:** la pantalla “Pagos a realizar” pasa a llamarse **“Pagos”** para Tesorería y **“Pagos de Tesorería”** para los administradores (la ruta `#/tesoreria` no cambia).
