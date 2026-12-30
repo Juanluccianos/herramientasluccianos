@@ -29,7 +29,6 @@ function doPost(e) {
   try {
     const p = JSON.parse(e.postData.contents || '{}');
     if (!CLAVE || CLAVE.indexOf('PEGAR_ACA') === 0) return salida({ ok: false, error: 'Falta poner la clave en el Apps Script.' });
-    if (String(CLAVE).length < 24) return salida({ ok: false, error: 'La clave es muy corta: usá 24 caracteres o más.' });
     if (p.clave !== CLAVE) return salida({ ok: false, error: 'Clave incorrecta (revisá DRIVE_CLAVE en Cloudflare).' });
 
     if (p.accion === 'probar') {
