@@ -2,6 +2,9 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<!-- Con quién puede hablar esta página: sus propios archivos, nuestros servidores y las librerías. A cualquier otro lado, el navegador lo frena -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: blob: https://fonts.gstatic.com; img-src 'self' data: blob: https://*.lucciano-viaticos.workers.dev; media-src 'self' data: blob: https://*.lucciano-viaticos.workers.dev; connect-src 'self' data: blob: https://*.lucciano-viaticos.workers.dev https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://fastly.jsdelivr.net; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Herramientas · Lucciano's</title>
 <meta name="description" content="Portal de herramientas internas de Administración y Finanzas de Lucciano's">
@@ -1842,7 +1845,7 @@ $('#f-cambiar').addEventListener('submit', e => {
   const f = e.target;
   enviando(f, async msg => {
     await api('/cambiar-clave', { metodo: 'POST', datos: { actual: f.actual.value, nueva: claveRepetida(f) } });
-    f.reset(); msg.textContent = 'Listo, ya podés usar tu contraseña nueva.'; msg.classList.add('ok');
+    f.reset(); msg.textContent = 'Listo, ya podés usar tu contraseña nueva. Por seguridad, en tus otros dispositivos se cerró la sesión.'; msg.classList.add('ok');
   });
 });
 

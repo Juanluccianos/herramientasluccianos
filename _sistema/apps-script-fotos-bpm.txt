@@ -29,6 +29,7 @@ function doPost(e) {
   try {
     const p = JSON.parse(e.postData.contents || '{}');
     if (!CLAVE || CLAVE.indexOf('PEGAR_ACA') === 0) return salida({ ok: false, error: 'Falta poner la clave en el Apps Script.' });
+    if (String(CLAVE).length < 24) return salida({ ok: false, error: 'La clave es muy corta: usá 24 caracteres o más.' });
     if (p.clave !== CLAVE) return salida({ ok: false, error: 'Clave incorrecta (revisá DRIVE_CLAVE en Cloudflare).' });
 
     if (p.accion === 'probar') {
@@ -41,12 +42,12 @@ function doPost(e) {
       return salida({ ok: true, id: archivo.getId() });
     }
     if (p.accion === 'leer') {
-      const archivo = DriveApp.getFileById(p.id);
+      const archivo = fotoPropia(p.id);
       const blob = archivo.getBlob();
       return salida({ ok: true, mime: blob.getContentType(), b64: Utilities.base64Encode(blob.getBytes()) });
     }
     if (p.accion === 'borrar') {
-      DriveApp.getFileById(p.id).setTrashed(true);   // va a la papelera: se recupera 30 días
+      fotoPropia(p.id).setTrashed(true);   // va a la papelera: se recupera 30 días
       return salida({ ok: true });
     }
     return salida({ ok: false, error: 'Acción desconocida.' });
@@ -57,6 +58,20 @@ function doPost(e) {
 
 function doGet() {
   return salida({ ok: true, app: 'Fotos Monitoreo BPM' });
+}
+
+// Solo se puede leer o borrar lo que está adentro de la carpeta de fotos (o en una subcarpeta), nunca otro archivo del Drive
+function fotoPropia(id) {
+  const archivo = DriveApp.getFileById(String(id || ''));
+  const madre = carpetaPrincipal().getId();
+  const padres = archivo.getParents();
+  while (padres.hasNext()) {
+    const c = padres.next();
+    if (c.getId() === madre) return archivo;
+    const abuelos = c.getParents();
+    while (abuelos.hasNext()) if (abuelos.next().getId() === madre) return archivo;
+  }
+  throw new Error('Ese archivo no es una foto de esta app.');
 }
 
 function carpetaPrincipal() {
