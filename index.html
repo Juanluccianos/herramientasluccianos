@@ -1590,7 +1590,7 @@ async function deApp(app, ruta) {
   const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), 9000);
   try {
     const r = await fetch(API_APP[app] + ruta, { headers: { Authorization: 'Bearer ' + token }, signal: ctrl.signal });
-    if (!r.ok) throw new Error('HTTP ' + r.status);
+    if (!r.ok) throw Object.assign(new Error('HTTP ' + r.status), { status: r.status });
     return await r.json();
   } finally { clearTimeout(t); }
 }
@@ -1600,7 +1600,7 @@ const rolEn = id => (yo.apps.find(a => a.id === id) || {}).rol;
 const PENDIENTES = {
   facturas: async () => {
     // Todas las sociedades de la persona (Argentina y las de afuera), y al Director sus propuestas para aprobar
-    try { return (await deApp('facturas', '/api/portal/pendientes')).items || []; } catch (e) { /* Facturas sin actualizar: como antes */ }
+    try { return (await deApp('facturas', '/api/portal/pendientes')).items || []; } catch (e) { if (e.status !== 404) throw e; /* Facturas sin actualizar: como antes */ }
     const t = await deApp('facturas', '/api/tablero'), pe = t.por_estado || {};
     return [
       pe.excepcion?.n && { n: pe.excepcion.n, txt: 'facturas para revisar', ruta: '#/bandeja' },
@@ -1612,7 +1612,8 @@ const PENDIENTES = {
     const t = await deApp('efectivo', '/api/tablero'), pe = t.por_estado || {};
     return [
       pe.excepcion?.n && { n: pe.excepcion.n, txt: 'gastos para revisar', ruta: '#/revisar' },
-      pe.lista?.n && { n: pe.lista.n, txt: 'gastos listos para Shares', ruta: '#/shares' }
+      pe.lista?.n && { n: pe.lista.n, txt: 'gastos listos para Shares', ruta: '#/shares' },
+      pe.error_shares?.n && { n: pe.error_shares.n, txt: pe.error_shares.n === 1 ? 'gasto con error de Shares' : 'gastos con error de Shares', ruta: '#/shares', alerta: 1 }
     ];
   },
   payway: async () => {
@@ -1633,7 +1634,8 @@ const PENDIENTES = {
     const obs = (pe.observado?.n || 0) + (pe.error?.n || 0);
     return [
       pe.pendiente?.n && { n: pe.pendiente.n, txt: 'asientos para enviar a Shares', ruta: '#/asientos' },
-      obs && { n: obs, txt: 'asientos observados o con error', ruta: '#/asientos', alerta: 1 }
+      obs && { n: obs, txt: 'asientos observados o con error', ruta: '#/asientos', alerta: 1 },
+      pe.dudoso?.n && { n: pe.dudoso.n, txt: pe.dudoso.n === 1 ? 'asiento para verificar en Shares' : 'asientos para verificar en Shares', ruta: '#/asientos', alerta: 1 }
     ];
   },
   relevamientos: async () => {
@@ -1704,9 +1706,9 @@ async function cargarPendientes() {
   // Si alguna app no contestó, se guarda como "viejo" para volver a preguntar en la próxima visita
   try { localStorage.setItem(clave, JSON.stringify({ at: fallaron.length ? 0 : Date.now(), items })); } catch {}
   if (!guardado && fallaron.length === ids.length) { $('#pend-grid').innerHTML = '<div class="pend-ok"><span>No se pudo consultar ahora. Probá actualizar en un rato.</span></div>'; return; }
-  pintarPendientes(items);
+  pintarPendientes(items, fallaron);
 }
-function pintarPendientes(items) {
+function pintarPendientes(items, fallaron = []) {
   const grid = $('#pend-grid');
   grid.innerHTML = items.length ? items.map((x, i) => {
     const a = appPortal(x.app);
@@ -1714,7 +1716,8 @@ function pintarPendientes(items) {
       <span class="pend-app">${tileDe(a)}${esc(a.nombre)}</span>
       <span class="pend-n ${x.alerta && i ? 'alerta' : ''}">${x.n > 999 ? '999+' : x.n}</span>
       <span class="pend-txt">${esc(x.txt)}</span></a>`;
-  }).join('') : `<div class="pend-ok">${svg('<path d="M20 6 9 17l-5-5"/>')}<span><b>Todo al día.</b> No hay nada esperando en tus herramientas.</span></div>`;
+  }).join('') : fallaron.length ? `<div class="pend-ok"><span>No se pudo consultar ${esc(fallaron.map(id => appPortal(id)?.nombre || id).join(', '))}. Actualizá la página en unos minutos.</span></div>`
+    : `<div class="pend-ok">${svg('<path d="M20 6 9 17l-5-5"/>')}<span><b>Todo al día.</b> No hay nada esperando en tus herramientas.</span></div>`;
 }
 
 // Buscador: además de filtrar herramientas, busca adentro de cada app (facturas, gastos, liquidaciones, insumos, asientos, locales)
