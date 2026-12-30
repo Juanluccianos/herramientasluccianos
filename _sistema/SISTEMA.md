@@ -354,6 +354,7 @@ Shares habilitó sus APIs para otras sociedades (manual "sociedades-multi-pais.m
 
 ## 12. Registro de cambios
 (Una línea por cambio que afecte a este documento, la más nueva arriba.)
+- 2026-12-30 · **Ruleta (sw v14):** la configuración reservada ya no está en la página: la entrega `ruleta-ocr` en `POST /pin` (constante `CONFIG`) solo con el PIN correcto. Para cambiarla se edita el Worker, que se pega a mano.
 - 2026-12-30 · **Ruleta (sw v12):** el PIN de la configuración es uno solo para todos los dispositivos y lo comprueba el Worker `ruleta-ocr` (`POST /pin`, secreto `RULETA_PIN`, 4 números). No está en la página. Cinco intentos fallidos bloquean 30 minutos. El Worker se pega a mano (otra cuenta de Cloudflare).
 - 2026-12-30 · **Facturas 2.37.1:** la pantalla “Pagos a realizar” pasa a llamarse **“Pagos”** para Tesorería y **“Pagos de Tesorería”** para los administradores (la ruta `#/tesoreria` no cambia).
 - 2026-12-30 · **Facturas 2.37.0 / facturas-api 2.43.0 — comprobantes de pagos ya marcados.** Tesorería puede subir el comprobante de un pago que ya figura pagado (los de los últimos 45 días sin comprobante): `emparejarConPagados` busca en los pendientes y en los pagados; se agrega el PDF sin cambiar la fecha ni quién lo marcó, no pisa uno existente, queda en la auditoría como `comprobante_agregado` y el aviso sale como “Comprobantes de pago”. Sin cambios de base.
